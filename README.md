@@ -1,4 +1,4 @@
-# Student Result Management System (SRMS)
+# Gradely — Student Result Management
 
 A database-backed result management system following the MAKAUT assessment architecture: theory, practical and sessional assessment, configurable grading, SGPA and CGPA, a publish and lock workflow with an audit trail, a grade card, and a separate **internal assessment marksheet**.
 

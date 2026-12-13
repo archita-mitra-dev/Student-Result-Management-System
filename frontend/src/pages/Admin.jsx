@@ -374,11 +374,13 @@ export function Documents() {
   const [kind, setKind] = useState('grade-card');
   const sems = useAsync(() => (sid ? api.get(`/api/admin/students/${sid}/semesters`).then((r) => r.rows) : Promise.resolve([])), [sid]);
   const [ay, s] = (sem || ':').split(':');
-  const doc = useAsync(() => (sid && sem ? api.get(`/api/admin/students/${sid}/${kind}${qs({ academic_year_id: ay, semester_no: s })}`) : Promise.resolve(null)), [sid, sem, kind]);
+  const docKey = `${sid}:${sem}:${kind}`;
+  const doc = useAsync(async () => (sid && sem ? { key: docKey, data: await api.get(`/api/admin/students/${sid}/${kind}${qs({ academic_year_id: ay, semester_no: s })}`) } : null), [sid, sem, kind]);
+  const currentDoc = doc.data && doc.data.key === docKey ? doc.data.data : null;
   return (
     <>
       <PageHead title="Student documents" sub="View or print the grade card or internal marksheet of any student with published results.">
-        {doc.data && <><button className="btn secondary" onClick={() => window.print()}>Print</button><button className="btn" onClick={() => download(`/api/admin/students/${sid}/${kind}.pdf${qs({ academic_year_id: ay, semester_no: s })}`, `${kind}.pdf`)}>Download PDF</button></>}
+        {currentDoc && <><button className="btn secondary" onClick={() => window.print()}>Print</button><button className="btn" onClick={() => download(`/api/admin/students/${sid}/${kind}.pdf${qs({ academic_year_id: ay, semester_no: s })}`, `${kind}.pdf`)}>Download PDF</button></>}
       </PageHead>
       <div className="fields no-print" style={{ marginBottom: '1rem' }}>
         <Field label="Student" id="ds"><Select id="ds" value={sid} onChange={(v) => { setSid(v); setSem(''); }} options={(students.data || []).map((x) => ({ id: x.id, label: `${x.roll_no} ${x.full_name}` }))} placeholder="Choose" /></Field>
@@ -386,7 +388,8 @@ export function Documents() {
         <Field label="Document" id="dk"><select id="dk" value={kind} onChange={(e) => setKind(e.target.value)}><option value="grade-card">Grade card</option><option value="internal-marksheet">Internal marksheet</option></select></Field>
       </div>
       <ErrorBox error={doc.error} />
-      {doc.data && (kind === 'grade-card' ? <GradeCardDoc gc={doc.data} /> : <InternalMarksheetDoc ms={doc.data} />)}
+      {doc.loading && sid && sem && <Loading />}
+      {currentDoc && (kind === 'grade-card' ? <GradeCardDoc gc={currentDoc} /> : <InternalMarksheetDoc ms={currentDoc} />)}
     </>
   );
 }

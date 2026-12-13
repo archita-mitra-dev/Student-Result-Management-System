@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
 import { Loading } from './components/ui.jsx';
-import { Login, Setup, Terms, Privacy, Account } from './pages/Public.jsx';
+import { Login, Landing, Setup, Terms, Privacy, Account } from './pages/Public.jsx';
 import { StudentDashboard, StudentProfile, Results, GradeCard, InternalMarksheet, DetailedMarksPage, History } from './pages/Student.jsx';
 import { FacultyDashboard, MySubjects, MarksEntry } from './pages/Faculty.jsx';
 import { AdminDashboard, Students, FacultyList, SetupPage, Offerings, OfferingDetail, Workflow, Documents } from './pages/Admin.jsx';
@@ -58,7 +58,10 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       ) : (
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <>
+          <Route path="/" element={<Landing />} />
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </>
       )}
     </Routes>
   );

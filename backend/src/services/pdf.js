@@ -95,7 +95,7 @@ function footer(doc, text) {
 
 // GRADE CARD. Only grades and credit information. No component marks, no signature, no seal.
 function gradeCardPdf(gc) {
-  const doc = newDoc({ Title: 'Grade Card', Author: gc.institution || 'SRMS' });
+  const doc = newDoc({ Title: 'Grade Card', Author: gc.institution || 'Gradely' });
   titleBlock(doc, [gc.university, gc.university_former_name ? `(${gc.university_former_name})` : null], 'GRADE CARD');
   doc.font('Times-Bold').fontSize(10.5).fillColor(INK)
     .text(`${gc.exam_name || 'Examination'}  |  Academic Year ${gc.academic_year}  |  Semester ${gc.semester_no}${gc.exam_session ? `  |  Session ${gc.exam_session}` : ''}`, { align: 'center' });
@@ -151,7 +151,7 @@ function gradeCardPdf(gc) {
 
 // INTERNAL MARKSHEET. Internal assessment components only, unsigned.
 function internalMarksheetPdf(ms) {
-  const doc = newDoc({ Title: 'Internal Assessment Marksheet', Author: ms.institution || 'SRMS' });
+  const doc = newDoc({ Title: 'Internal Assessment Marksheet', Author: ms.institution || 'Gradely' });
   titleBlock(doc, [ms.university], 'INTERNAL ASSESSMENT MARKSHEET');
   doc.font('Times-Roman').fontSize(10).fillColor(INK).text(`Academic Year ${ms.academic_year}  |  Semester ${ms.semester_no}`, { align: 'center' });
   doc.moveDown(0.8);
@@ -191,7 +191,7 @@ function internalMarksheetPdf(ms) {
 
 // Detailed marks report (raw marks, conversions and final marks).
 function detailedMarksPdf(d, institution) {
-  const doc = newDoc({ Title: 'Detailed Marks Report', Author: institution || 'SRMS' });
+  const doc = newDoc({ Title: 'Detailed Marks Report', Author: institution || 'Gradely' });
   titleBlock(doc, [institution], 'DETAILED MARKS REPORT');
   doc.font('Times-Roman').fontSize(10).text(`Academic Year ${d.academic_year}  |  Semester ${d.semester_no}`, { align: 'center' });
   doc.moveDown(0.8);

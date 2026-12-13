@@ -28,7 +28,7 @@ export default function Layout() {
     <div className="shell">
       <a className="skip" href="#main">Skip to content</a>
       <aside className="side no-print">
-        <div className="brand">Result Management<small>{user.role === 'admin' ? 'Administrator' : user.role === 'faculty' ? 'Faculty' : 'Student'} workspace</small></div>
+        <div className="brand">Gradely<small>{user.role === 'admin' ? 'Administrator' : user.role === 'faculty' ? 'Faculty' : 'Student'} workspace</small></div>
         <nav className="nav" aria-label="Main">
           {NAV[user.role].map(([group, links]) => (
             <React.Fragment key={group || 'top'}>

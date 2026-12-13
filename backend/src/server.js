@@ -3,7 +3,7 @@ const { createApp } = require('./app');
 const { pool } = require('./db/pool');
 
 const app = createApp();
-const server = app.listen(config.port, () => console.log(`SRMS API listening on port ${config.port}`));
+const server = app.listen(config.port, () => console.log(`Gradely API listening on port ${config.port}`));
 
 function shutdown() {
   server.close(() => pool.end().then(() => process.exit(0)));

@@ -1,7 +1,7 @@
 # Requirements summary, traceability and open questions
 
 ## Summary
-SRMS lets students view published results, faculty enter marks for assigned subjects, and administrators approve, publish and lock results and produce reports. Sources: the SRS (ten functional modules), the SPMP (single member project, V-model, web based prototype), the MAKAUT assessment architecture image, the MAKAUT internal assessment notification MAKAUT/RE-106/626 dated 29.10.2026 (theory internal = best two of three CAs to 15 + Assignment/Quiz 10 + Attendance 5) and the grade card reference image. Where the master prompt updates a rule (no raw marks and no signature on the grade card, sessional flexibility) the prompt wins.
+Gradely lets students view published results, faculty enter marks for assigned subjects, and administrators approve, publish and lock results and produce reports. Sources: the SRS (ten functional modules), the SPMP (single member project, V-model, web based prototype), the MAKAUT assessment architecture image, the MAKAUT internal assessment notification MAKAUT/RE-106/626 dated 29.10.2026 (theory internal = best two of three CAs to 15 + Assignment/Quiz 10 + Attendance 5) and the grade card reference image. Where the master prompt updates a rule (no raw marks and no signature on the grade card, sessional flexibility) the prompt wins.
 
 ## Traceability (SRS module to implementation)
 | SRS module | Implemented in | Status |

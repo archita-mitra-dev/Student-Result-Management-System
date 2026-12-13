@@ -2,7 +2,7 @@
   "name": "srms-desktop",
   "version": "1.0.0",
   "private": true,
-  "description": "Windows desktop shell for the Student Result Management System",
+  "description": "Windows desktop shell for Gradely",
   "main": "main.js",
   "scripts": {
     "prepare:frontend": "npm --prefix ../frontend ci && npm --prefix ../frontend run build:desktop && node scripts/copy-frontend.js",
@@ -11,7 +11,7 @@
   },
   "build": {
     "appId": "edu.example.srms",
-    "productName": "SRMS",
+    "productName": "Gradely",
     "files": ["main.js", "preload.js", "app/**/*", "config.json"],
     "directories": { "output": "release" },
     "win": { "target": ["portable"] }

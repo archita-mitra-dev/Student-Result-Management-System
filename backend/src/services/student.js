@@ -93,7 +93,7 @@ async function gradeCard(studentId, ayId, sem) {
     show_ygpa: settings.show_ygpa === true, mar_enabled: settings.mar_enabled === true,
     percentage: settings.cgpa_to_percentage_factor && sum && sum.cgpa !== null ? Math.round(sum.cgpa * Number(settings.cgpa_to_percentage_factor) * 100) / 100 : null,
     published_on: publishedAt,
-    reference: `SRMS-${p.roll_no}-${label}-S${sem}`,
+    reference: `Gradely-${p.roll_no}-${label}-S${sem}`,
   };
 }
 
@@ -126,7 +126,7 @@ async function internalMarksheet(studentId, ayId, sem) {
       rows: s.rows.filter((r) => r.kind === 'internal'),
       internal_marks: s.internal_marks, internal_max: s.internal_max,
     })),
-    reference: `SRMS-IA-${d.student.roll_no}-${d.academic_year}-S${sem}`,
+    reference: `Gradely-IA-${d.student.roll_no}-${d.academic_year}-S${sem}`,
   };
 }
 
