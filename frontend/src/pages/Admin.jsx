@@ -320,7 +320,7 @@ export function OfferingDetail() {
           <button className="btn" disabled={o.status !== 'published'} onClick={() => setAct('lock')}>Lock</button>
           <button className="btn danger" disabled={o.status === 'draft'} onClick={() => setAct('reopen')}>{o.status === 'published' || o.status === 'locked' ? 'Open correction' : 'Return to draft'}</button>
         </div>
-        {validation && <div className={`alert ${validation.ok ? 'ok' : 'warn'}`} style={{ marginTop: '.8rem' }}>{validation.ok ? `All ${validation.students} students have complete, valid marks. Credits are set.` : <>Not ready: <ul>{validation.problems.map((p, i) => <li key={i}>{p}</li>)}</ul></>}</div>}
+        {validation && <div className={`alert ${validation.ok ? 'ok' : 'warn'}`} style={{ marginTop: '.8rem' }}>{validation.ok ? `${validation.complete} of ${validation.students} students have complete marks; any missing marks will be recorded as incomplete. Credits are set.` : <>Not ready: <ul>{validation.problems.map((p, i) => <li key={i}>{p}</li>)}</ul></>}</div>}
         <h3 style={{ marginTop: '1rem' }}>History</h3>
         {o.history.length === 0 ? <p className="muted">No workflow actions yet.</p> : <div className="tablewrap"><table><thead><tr><th>When</th><th>Action</th><th>Version</th><th>By</th><th>Reason</th></tr></thead><tbody>{o.history.map((h, i) => <tr key={i}><td className="small nowrap">{fmtDate(h.acted_at)}</td><td>{h.action}</td><td>{h.result_version}</td><td>{h.acted_by}</td><td className="small">{h.reason}</td></tr>)}</tbody></table></div>}
       </section>

@@ -192,7 +192,7 @@ export function MarksEntry() {
       {tab === 'import' && <CsvImport id={id} editable={editable} codes={data.components.map((c) => c.code)} onDone={() => { reload(); setTab('grid'); setMsg('CSV imported as draft marks.'); }} />}
       {tab === 'history' && <History id={id} />}
       {tab === 'components' && <SessionalComponents id={id} data={data} editable={componentsEditable} onChanged={reload} />}
-      {confirmSubmit && <Confirm title="Submit marks for approval" message="After submitting you cannot edit these marks. An administrator can approve them or return them to draft. Continue?" confirmLabel="Submit" onClose={() => setConfirmSubmit(false)} onConfirm={async () => { await api.post(`/api/offerings/${id}/submit`); reload(); setMsg('Submitted for approval.'); }} />}
+      {confirmSubmit && <Confirm title="Submit marks for approval" message="Blank marks are allowed and will be recorded as incomplete. After submitting you cannot edit these marks. An administrator can approve them or return them to draft. Continue?" confirmLabel="Submit" onClose={() => setConfirmSubmit(false)} onConfirm={async () => { await api.post(`/api/offerings/${id}/submit`); reload(); setMsg('Submitted for approval.'); }} />}
     </>
   );
 }

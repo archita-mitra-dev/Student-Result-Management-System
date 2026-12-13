@@ -231,11 +231,21 @@ test('unique constraint prevents duplicate marks rows at database level', async 
   await assert.rejects(pool.query('INSERT INTO student_assessment_marks (component_id, student_id, raw_score) VALUES ($1,$2,5)', [comp, ctx.ids.students[0]]), /duplicate key/);
 });
 
-test('submission is blocked while marks are missing', async () => {
-  const r = await srv.call('POST', `/api/offerings/${ctx.offerings.o601}/submit`, { token: fac1, body: {} });
-  assert.equal(r.status, 400);
-  assert.match(r.body.error, /incomplete/i);
-  assert.ok(r.body.details.some((d) => /ESE missing/.test(d)));
+test('missing marks can be submitted and approved as incomplete results', async () => {
+  const o = ctx.offerings.o601;
+  const submitted = await srv.call('POST', `/api/offerings/${o}/submit`, { token: fac1, body: {} });
+  assert.equal(submitted.status, 200);
+  assert.equal(submitted.body.status, 'submitted');
+  const approved = await srv.call('POST', `/api/admin/offerings/${o}/approve`, { token: admin, body: {} });
+  assert.equal(approved.status, 200);
+  const rows = (await pool.query(
+    `SELECT result_status, final_marks, letter_grade, grade_point, breakdown
+       FROM subject_results WHERE offering_id=$1 AND result_version=1 ORDER BY student_id`, [o])).rows;
+  assert.equal(rows.length, 8);
+  assert.ok(rows.every((r) => r.result_status === 'incomplete' && r.final_marks === null && r.letter_grade === null && r.grade_point === null));
+  assert.equal(rows[0].breakdown.rows.some((r) => r.raw === null), true);
+  const reopened = await srv.call('POST', `/api/admin/offerings/${o}/reopen`, { token: admin, body: { reason: 'Return incomplete demo offering to draft' } });
+  assert.equal(reopened.status, 200);
 });
 
 test('grid reports missing entries and calculated totals', async () => {

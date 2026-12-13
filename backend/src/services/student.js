@@ -46,10 +46,10 @@ async function subjectRows(studentId, ayId, sem) {
       ORDER BY s.subject_type, s.code`, [studentId, ayId, sem]);
   return rows.map((r) => ({
     ...r,
-    grade_point: Number(r.grade_point),
+    grade_point: r.grade_point === null ? null : Number(r.grade_point),
     credits: r.credits === null ? null : Number(r.credits),
     credit_points: r.credit_points === null ? null : Number(r.credit_points),
-    final_marks: Number(r.final_marks),
+    final_marks: r.final_marks === null ? null : Number(r.final_marks),
     internal_marks: r.internal_marks === null ? null : Number(r.internal_marks),
     internal_max: r.internal_max === null ? null : Number(r.internal_max),
   }));

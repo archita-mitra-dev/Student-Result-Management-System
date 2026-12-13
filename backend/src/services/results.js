@@ -49,18 +49,18 @@ function displayRows(c, comps, cfg) {
       const gi = (raw.groups || {})[g.code] || {};
       if (g.components.length === 1) {
         const comp = g.components[0];
-        rows.push({ code: comp.code, label: comp.label, kind: g.category, raw: raw[comp.code], raw_max: Number(comp.raw_max), contribution: c.contributions[g.code], contribution_max: Number(g.contribution) });
+        rows.push({ code: comp.code, label: comp.label, kind: g.category, raw: raw[comp.code] ?? null, raw_max: Number(comp.raw_max), contribution: c.contributions ? (c.contributions[g.code] ?? null) : null, contribution_max: Number(g.contribution) });
         continue;
       }
       for (const comp of g.components) {
         const tag = g.mode === 'best_n' ? (gi.counted && gi.counted.includes(comp.code) ? ' (counted)' : ' (not counted)') : '';
-        rows.push({ code: comp.code, label: `${comp.label}${tag}`, kind: g.category, raw: raw[comp.code], raw_max: Number(comp.raw_max) });
+        rows.push({ code: comp.code, label: `${comp.label}${tag}`, kind: g.category, raw: raw[comp.code] ?? null, raw_max: Number(comp.raw_max) });
       }
-      rows.push({ code: g.code, label: `${g.label} (${calc.modeText(g)})`, kind: g.category, raw: gi.raw, raw_max: gi.raw_max, contribution: c.contributions[g.code], contribution_max: Number(g.contribution) });
+      rows.push({ code: g.code, label: `${g.label} (${calc.modeText(g)})`, kind: g.category, raw: gi.raw ?? null, raw_max: gi.raw_max ?? null, contribution: c.contributions ? (c.contributions[g.code] ?? null) : null, contribution_max: Number(g.contribution) });
     }
   } else {
     for (const comp of comps) {
-      rows.push({ code: comp.code, label: comp.label, kind: 'internal', raw: raw[comp.code], raw_max: Number(comp.raw_max), contribution: c.contributions[comp.code], contribution_max: Number(comp.contribution_max) });
+      rows.push({ code: comp.code, label: comp.label, kind: 'internal', raw: raw[comp.code] ?? null, raw_max: Number(comp.raw_max), contribution: c.contributions ? (c.contributions[comp.code] ?? null) : null, contribution_max: Number(comp.contribution_max) });
     }
   }
   return rows;
@@ -122,8 +122,8 @@ function assertEligibleForApproval(res) {
   if (!res.items.length) problems.push('No students are enrolled');
   if (res.off.credits === null || res.off.credits === undefined) problems.push('Subject credits are not configured for this offering');
   for (const it of res.items) {
-    if (!it.calc.complete) problems.push(`${it.roll_no}: ${[...it.calc.missing.map((m) => `${m} missing`), ...it.calc.errors].join('; ')}`);
-    else if (!it.grade) problems.push(`${it.roll_no}: no grading band matches ${it.final_rounded}`);
+    if (it.calc.errors.length) problems.push(`${it.roll_no}: ${it.calc.errors.join('; ')}`);
+    else if (it.calc.complete && !it.grade) problems.push(`${it.roll_no}: no grading band matches ${it.final_rounded}`);
   }
   return problems;
 }
@@ -156,19 +156,21 @@ async function transition(client, user, offeringId, action, reason) {
     const grading = res.grading;
     for (const it of res.items) {
       const c = it.calc;
+      const complete = c.complete;
       const display = displayRows(c, res.comps, off.scheme_config);
       const breakdown = {
-        type: c.type, rows: display, contributions: c.contributions, internal: c.internal, internal_max: c.internal_max,
-        final_unrounded: c.final, final_max: c.final_max, rounding_decimals: res.settings.rounding_decimals ?? 2,
+        type: c.type, rows: display, contributions: c.contributions || {}, internal: complete ? c.internal : null, internal_max: c.internal_max,
+        final_unrounded: complete ? c.final : null, final_max: c.final_max, rounding_decimals: res.settings.rounding_decimals ?? 2,
       };
-      const cp = calc.creditPoints(off.credits, it.grade.grade_point);
+      const cp = complete ? calc.creditPoints(off.credits, it.grade.grade_point) : null;
       await client.query(
         `INSERT INTO subject_results (offering_id, student_id, result_version, scheme_id, scheme_version, grading_scheme_id,
            internal_marks, internal_max, final_marks, breakdown, letter_grade, grade_point, credits, credit_points, is_pass, result_status)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
         [offeringId, it.student_id, off.result_version, off.scheme_id, off.scheme_version, grading.scheme.id,
-          c.internal, c.internal_max, it.final_rounded, JSON.stringify(breakdown), it.grade.letter, it.grade.grade_point,
-          off.credits, cp, it.grade.is_pass, it.grade.is_pass ? 'pass' : 'fail']);
+          complete ? c.internal : null, c.internal_max, complete ? it.final_rounded : null, JSON.stringify(breakdown),
+          complete ? it.grade.letter : null, complete ? it.grade.grade_point : null,
+          off.credits, cp, complete ? it.grade.is_pass : null, complete ? (it.grade.is_pass ? 'pass' : 'fail') : 'incomplete']);
     }
     await client.query(`UPDATE subject_offerings SET status='approved', approved_at=now(), updated_at=now() WHERE id=$1`, [offeringId]);
     await log('approved');
