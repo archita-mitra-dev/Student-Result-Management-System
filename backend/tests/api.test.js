@@ -245,6 +245,21 @@ test('grid reports missing entries and calculated totals', async () => {
   assert.equal(g.components.length, 6);
 });
 
+test('administrators can view marks but cannot edit or submit them', async () => {
+  const o = ctx.offerings.o601;
+  const grid = await srv.call('GET', `/api/offerings/${o}/grid`, { token: admin });
+  assert.equal(grid.status, 200);
+  assert.equal(grid.body.offering.editable, false);
+  const edit = await srv.call('PUT', `/api/offerings/${o}/marks`, { token: admin, body: { entries: [entry(0, 'CA1', 1)] } });
+  assert.equal(edit.status, 403);
+  const imported = await srv.call('POST', `/api/offerings/${o}/import`, { token: admin, body: { csv: 'roll_no,CA1\nFICT-ROLL-001,1\n', commit: true } });
+  assert.equal(imported.status, 403);
+  const submitted = await srv.call('POST', `/api/offerings/${o}/submit`, { token: admin, body: {} });
+  assert.equal(submitted.status, 403);
+  const component = await srv.call('POST', `/api/offerings/${o}/components`, { token: admin, body: { code: 'EXTRA', label: 'Extra', raw_max: 10, contribution_max: 10 } });
+  assert.equal(component.status, 403);
+});
+
 /* ---------------- CSV import ---------------- */
 test('CSV import validates in a preview and commits only clean files', async () => {
   const o = ctx.offerings.o601;
@@ -275,7 +290,7 @@ test('marks of a published or locked offering cannot be edited', async () => {
   const r = await srv.call('PUT', `/api/offerings/${published}/marks`, { token: fac1, body: { entries: [entry(0, 'CA1', 1)] } });
   assert.equal(r.status, 409);
   const rAdmin = await srv.call('PUT', `/api/offerings/${published}/marks`, { token: admin, body: { entries: [entry(0, 'CA1', 1)] } });
-  assert.equal(rAdmin.status, 409, 'administrators cannot silently overwrite published marks');
+  assert.equal(rAdmin.status, 403, 'administrators cannot edit marks');
   const o = (await pool.query('SELECT id FROM subject_offerings WHERE semester_no=4 LIMIT 1')).rows[0].id;
   const lockedEdit = await srv.call('PUT', `/api/offerings/${o}/marks`, { token: fac1, body: { entries: [entry(0, 'CA1', 1)] } });
   assert.ok([403, 409].includes(lockedEdit.status));

@@ -89,7 +89,8 @@ export function MarksEntry() {
   const groups = data.groups || [];
   const multiGroups = groups.filter((g) => g.size > 1);
   const isDropped = (r, c) => !!(c.group && r.groups && r.groups[c.group] && r.groups[c.group].dropped.includes(c.code));
-  const editable = off.editable;
+  const editable = user.role === 'faculty' && off.editable;
+  const componentsEditable = editable;
 
   const save = async () => {
     setErr(null); setMsg(null);
@@ -125,7 +126,9 @@ export function MarksEntry() {
         <Status value={off.status} />
         {user.role === 'admin' && <Link className="btn secondary small" to={`/admin/offerings/${id}`}>Offering settings</Link>}
       </PageHead>
-      {!editable && <div className="alert warn">This offering is {off.status}, so marks are read only. An administrator must reopen it before changes can be made.</div>}
+      {user.role === 'admin'
+        ? <div className="alert warn">View-only marks access. Only assigned faculty can enter or submit marks; administrators manage the offering and result workflow.</div>
+        : !off.editable && <div className="alert warn">This offering is {off.status}, so marks are read only. An administrator must reopen it before changes can be made.</div>}
       <div className="figures">
         <div className="figure"><div className="n">{data.stats.students}</div><div className="l">Students</div></div>
         <div className="figure"><div className="n">{data.stats.entries_total - data.stats.entries_missing}/{data.stats.entries_total}</div><div className="l">Marks entered</div></div>
@@ -133,7 +136,7 @@ export function MarksEntry() {
         <div className="figure"><div className="n">{data.stats.complete_students}</div><div className="l">Complete students</div></div>
       </div>
       <div className="tabs" role="tablist">
-        {[['grid', 'Marks table'], ['import', 'CSV import'], ['history', 'Change history'], ...(off.subject_type === 'sessional' ? [['components', 'Sessional components']] : [])].map(([k, l]) => (
+        {[['grid', 'Marks table'], ...(user.role === 'faculty' ? [['import', 'CSV import']] : []), ['history', 'Change history'], ...(off.subject_type === 'sessional' ? [['components', 'Sessional components']] : [])].map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
@@ -188,7 +191,7 @@ export function MarksEntry() {
       )}
       {tab === 'import' && <CsvImport id={id} editable={editable} codes={data.components.map((c) => c.code)} onDone={() => { reload(); setTab('grid'); setMsg('CSV imported as draft marks.'); }} />}
       {tab === 'history' && <History id={id} />}
-      {tab === 'components' && <SessionalComponents id={id} data={data} editable={editable} onChanged={reload} />}
+      {tab === 'components' && <SessionalComponents id={id} data={data} editable={componentsEditable} onChanged={reload} />}
       {confirmSubmit && <Confirm title="Submit marks for approval" message="After submitting you cannot edit these marks. An administrator can approve them or return them to draft. Continue?" confirmLabel="Submit" onClose={() => setConfirmSubmit(false)} onConfirm={async () => { await api.post(`/api/offerings/${id}/submit`); reload(); setMsg('Submitted for approval.'); }} />}
     </>
   );

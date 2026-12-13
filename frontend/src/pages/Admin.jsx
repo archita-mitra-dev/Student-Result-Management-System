@@ -261,7 +261,7 @@ function OfferingRows({ rows }) {
         <tr key={o.id}><td>{o.subject_code} {o.subject_name}<div className="small muted" style={{ textTransform: 'capitalize' }}>{o.subject_type}</div></td><td>{o.academic_year}</td><td>{o.semester_no}</td>
           <td>{o.credits === null ? <span className="tag incomplete">not set</span> : trim(o.credits)}</td><td className="small">{o.faculty || <span className="muted">Unassigned</span>}</td><td className="num">{o.students}</td><td><Status value={o.status} /></td>
           <td style={{ minWidth: 110 }}><Progress value={o.entries_filled} max={o.entries_total} /></td>
-          <td className="right nowrap"><Link className="btn secondary small" to={`/marks/${o.id}`}>Marks</Link> <Link className="btn small" to={`/admin/offerings/${o.id}`}>Manage</Link></td></tr>
+          <td className="right nowrap"><Link className="btn secondary small" to={`/marks/${o.id}`}>View marks</Link> <Link className="btn small" to={`/admin/offerings/${o.id}`}>Manage</Link></td></tr>
       ))}</tbody>
     </table></div>
   );
@@ -289,7 +289,7 @@ export function OfferingDetail() {
   return (
     <>
       <PageHead title={`${o.subject_code} ${o.subject_name}`} sub={`${o.academic_year}, semester ${o.semester_no}, ${o.subject_type}. Result version ${o.result_version}.`}>
-        <Status value={o.status} /><Link className="btn secondary small" to={`/marks/${id}`}>Open marks</Link>
+        <Status value={o.status} /><Link className="btn secondary small" to={`/marks/${id}`}>View marks</Link>
       </PageHead>
       <ErrorBox error={err} />
       <div className="cols">

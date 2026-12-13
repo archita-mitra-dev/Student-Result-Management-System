@@ -38,22 +38,23 @@ r.get('/student/marks.pdf', S, wrap(student.marksPdf));
 r.get('/student/internal-marksheet', S, wrap(student.internal));
 r.get('/student/internal-marksheet.pdf', S, wrap(student.internalPdf));
 
-// Faculty and admin marks entry (assignment checked inside the service)
-const F = requireRole('faculty', 'admin');
+// Administrators may view marks; only faculty may enter or submit them.
+const FA = requireRole('faculty', 'admin');
+const F = requireRole('faculty');
 r.get('/faculty/dashboard', requireRole('faculty'), wrap(faculty.dashboard));
-r.get('/offerings/mine', F, wrap(faculty.myOfferings));
-r.get('/offerings/:id/grid', F, wrap(faculty.grid));
+r.get('/offerings/mine', FA, wrap(faculty.myOfferings));
+r.get('/offerings/:id/grid', FA, wrap(faculty.grid));
 r.put('/offerings/:id/marks', F, wrap(faculty.save));
 r.post('/offerings/:id/import', F, wrap(faculty.importCsv));
 r.post('/offerings/:id/submit', F, wrap(faculty.submit));
 r.post('/offerings/:id/components', F, wrap(faculty.addComponent));
 r.put('/offerings/:id/components/:cid', F, wrap(faculty.updateComponent));
 r.delete('/offerings/:id/components/:cid', F, wrap(faculty.deleteComponent));
-r.get('/offerings/:id/history', F, wrap(faculty.history));
+r.get('/offerings/:id/history', FA, wrap(faculty.history));
 
 // Reports (faculty limited inside the service)
-r.get('/reports', F, wrap(reports.types));
-r.get('/reports/:type', F, wrap(reports.run));
+r.get('/reports', FA, wrap(reports.types));
+r.get('/reports/:type', FA, wrap(reports.run));
 
 // Administrator only
 const A = requireRole('admin');

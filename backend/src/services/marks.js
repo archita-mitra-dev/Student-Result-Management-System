@@ -1,10 +1,14 @@
-// Marks entry for faculty and administrators. Marks can change only while an offering is a draft.
+// Marks entry for faculty. Administrators may view marks but cannot enter or submit them.
 const { query, tx } = require('../db/pool');
 const calc = require('./calc');
 const { bad, conflict, forbidden, notFound } = require('../utils/http');
 const { audit } = require('../utils/audit');
 const { parseCsv } = require('../utils/csv');
 const results = require('./results');
+
+function assertFacultyEditor(user, message) {
+  if (user.role !== 'faculty') throw forbidden(message);
+}
 
 async function assertOfferingAccess(user, offeringId, client) {
   const q = client ? client.query.bind(client) : query;
@@ -55,7 +59,7 @@ async function getGrid(user, offeringId) {
       id: off.id, subject_code: off.subject_code, subject_name: off.subject_name, subject_type: off.subject_type, status: off.status,
       semester_no: off.semester_no, academic_year: off.academic_year, credits: off.credits === null ? null : Number(off.credits),
       scheme_version: off.scheme_version, result_version: off.result_version,
-      editable: off.status === 'draft',
+      editable: user.role === 'faculty' && off.status === 'draft',
     },
     groups: isScheme ? off.scheme_config.groups.map((g) => ({ code: g.code, label: g.label, mode: g.mode, n: g.n || null, size: g.components.length, contribution: Number(g.contribution), category: g.category, mode_text: calc.modeText(g) })) : [],
     components: comps.map((c) => ({ group: isScheme ? ((off.scheme_config.groups.find((g) => g.components.some((x) => x.code === c.code)) || {}).code || null) : null, id: c.id, code: c.code, label: c.label, category: c.category, raw_max: Number(c.raw_max), contribution_max: Number(c.contribution_max), conducted_by: c.conducted_by })),
@@ -66,6 +70,7 @@ async function getGrid(user, offeringId) {
 
 // entries: [{ student_id, component_code, raw_score (number|null|''), feedback? }]
 async function saveMarks(user, offeringId, entries, reason) {
+  assertFacultyEditor(user, 'Only faculty can enter or edit marks');
   if (!Array.isArray(entries) || !entries.length) throw bad('No marks supplied');
   if (entries.length > 5000) throw bad('Too many entries in one request');
   return tx(async (client) => {
@@ -123,6 +128,7 @@ async function saveMarks(user, offeringId, entries, reason) {
 
 // CSV layout: first column roll_no (or login_id), other columns are component codes.
 async function importCsv(user, offeringId, csvText, commit) {
+  if (commit) assertFacultyEditor(user, 'Only faculty can enter or edit marks');
   await assertOfferingAccess(user, offeringId);
   const rows = parseCsv(csvText || '');
   if (rows.length < 2) throw bad('The CSV needs a header row and at least one data row');
@@ -177,11 +183,13 @@ async function importCsv(user, offeringId, csvText, commit) {
 }
 
 async function submit(user, offeringId) {
+  assertFacultyEditor(user, 'Only faculty can submit marks');
   await assertOfferingAccess(user, offeringId);
   return tx((c) => results.transition(c, user, offeringId, 'submit'));
 }
 
 async function upsertSessionalComponent(user, offeringId, body, componentId) {
+  assertFacultyEditor(user, 'Only faculty can edit assessment components');
   const code = String(body.code || '').trim().toUpperCase();
   const label = String(body.label || '').trim();
   const raw_max = Number(body.raw_max);
@@ -215,6 +223,7 @@ async function upsertSessionalComponent(user, offeringId, body, componentId) {
 }
 
 async function deleteSessionalComponent(user, offeringId, componentId) {
+  assertFacultyEditor(user, 'Only faculty can edit assessment components');
   return tx(async (client) => {
     await assertOfferingAccess(user, offeringId, client);
     const off = await results.loadOffering(client, offeringId, true);
